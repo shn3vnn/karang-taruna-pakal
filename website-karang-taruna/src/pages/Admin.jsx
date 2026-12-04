@@ -176,6 +176,7 @@ export default function Admin({ onLogout }) {
         const formData = new FormData();
         formData.append('file', selectedGaleriFile);
         formData.append('upload_preset', uploadPreset);
+        formData.append('folder', 'galeri');
 
         const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
           method: 'POST',
