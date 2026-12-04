@@ -75,18 +75,19 @@ export default function TransparansiGaleri() {
 
   // Fetch Data Galeri dari Supabase, fallback ke localStorage
   const fetchGaleri = async () => {
-    setLoadingGaleri(true);
-
     // Tampilkan cache dulu supaya tidak kosong
     const cached = localStorage.getItem('galeri_cache');
-    if (cached) setGaleriList(JSON.parse(cached));
+    if (cached) {
+      setGaleriList(JSON.parse(cached));
+      setLoadingGaleri(false);
+    }
 
     const { data, error } = await supabase
       .from('galeri')
       .select('*')
       .order('id', { ascending: false });
 
-    if (!error && data) {
+    if (!error && data && data.length > 0) {
       setGaleriList(data);
       localStorage.setItem('galeri_cache', JSON.stringify(data));
     }
