@@ -510,7 +510,7 @@ export default function App() {
         <button 
           onClick={() => {
             const pass = prompt('Masukkan Kata Sandi Admin:');
-            if (pass === 'adminperumahan') setIsAdminLoggedIn(true);
+            if (pass === import.meta.env.VITE_ADMIN_PASSWORD) setIsAdminLoggedIn(true);
             else if (pass) alert('Kata sandi salah!');
           }} 
           className="text-slate-500 hover:text-slate-300 transition underline mt-2 flex items-center gap-1 mx-auto"

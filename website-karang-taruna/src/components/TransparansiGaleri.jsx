@@ -73,9 +73,14 @@ export default function TransparansiGaleri() {
     setLoadingKas(false);
   };
 
-  // Fetch Data Galeri dari Supabase
+  // Fetch Data Galeri dari Supabase, fallback ke localStorage
   const fetchGaleri = async () => {
     setLoadingGaleri(true);
+
+    // Tampilkan cache dulu supaya tidak kosong
+    const cached = localStorage.getItem('galeri_cache');
+    if (cached) setGaleriList(JSON.parse(cached));
+
     const { data, error } = await supabase
       .from('galeri')
       .select('*')
@@ -83,6 +88,7 @@ export default function TransparansiGaleri() {
 
     if (!error && data) {
       setGaleriList(data);
+      localStorage.setItem('galeri_cache', JSON.stringify(data));
     }
     setLoadingGaleri(false);
   };

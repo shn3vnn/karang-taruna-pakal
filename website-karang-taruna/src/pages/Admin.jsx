@@ -7,7 +7,7 @@ export default function Admin({ onLogout }) {
   const [passwordInput, setPasswordInput] = useState('');
   const [loginError, setLoginError] = useState(false);
 
-  const ADMIN_PASSWORD = "adminperumahan";
+  const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
 
   const [activeTab, setActiveTab] = useState('pendaftaran');
   const [pendaftar, setPendaftar] = useState([]);
@@ -161,30 +161,31 @@ export default function Admin({ onLogout }) {
     const kategori = e.target.kategori.value;
     const tanggal = e.target.tanggal.value;
     const deskripsi = e.target.deskripsi.value;
-    let urlInput = e.target.url_foto ? e.target.url_foto.value : '';
+    const urlInput = e.target.url_foto ? e.target.url_foto.value : '';
 
     setUploadingGaleri(true);
 
     try {
       let finalSrc = urlInput;
 
-      // Upload file jika ada yang dipilih
+      // Upload file ke Cloudinary jika ada yang dipilih
       if (selectedGaleriFile) {
-        const fileExt = selectedGaleriFile.name.split('.').pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
-        const filePath = `galeri/${fileName}`;
+        const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+        const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
-        const { error: uploadError } = await supabase.storage
-          .from('kegiatan')
-          .upload(filePath, selectedGaleriFile);
+        const formData = new FormData();
+        formData.append('file', selectedGaleriFile);
+        formData.append('upload_preset', uploadPreset);
 
-        if (uploadError) throw uploadError;
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+          method: 'POST',
+          body: formData
+        });
 
-        const { data: publicUrlData } = supabase.storage
-          .from('kegiatan')
-          .getPublicUrl(filePath);
+        if (!res.ok) throw new Error('Gagal upload ke Cloudinary');
 
-        finalSrc = publicUrlData.publicUrl;
+        const data = await res.json();
+        finalSrc = data.secure_url;
       }
 
       if (!finalSrc) {
